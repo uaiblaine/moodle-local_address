@@ -62,6 +62,33 @@ final class fake_curl extends \curl {
     }
 
     /**
+     * Answer the request of a file, as core's class does: the body is in the file, whatever its status says, and
+     * nothing is there when the transfer broke off.
+     *
+     * An answer may have a third element, the number of curl's error.
+     *
+     * @param string $url The address.
+     * @param array|null $params The query.
+     * @param array $options The options of the request.
+     * @return bool|string True, or curl's error.
+     */
+    public function download_one($url, $params, $options = []) {
+        $this->requests[] = ['url' => $url, 'params' => $params, 'options' => $options, 'headers' => $this->header];
+        $answer = array_shift($this->answers) ?? [0, 'Nothing queued.', 7];
+        $this->status = $answer[0];
+        $this->errno = $answer[2] ?? 0;
+        file_put_contents($options['filepath'], $answer[1]);
+        if ($this->meanwhile) {
+            ($this->meanwhile)();
+        }
+        if ($this->errno) {
+            unlink($options['filepath']);
+            return 'Something went wrong.';
+        }
+        return true;
+    }
+
+    /**
      * The transfer information core's class would have.
      *
      * @return array The status, or nothing when there was no answer.

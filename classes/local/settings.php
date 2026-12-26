@@ -39,9 +39,19 @@ final class settings {
      * @return string Two-letter code, '' for none.
      */
     public static function get_default_country(): string {
-        global $CFG;
         $country = get_config('local_address', 'defaultcountry');
-        return (string) ($country === false ? ($CFG->country ?? '') : $country);
+        return $country === false ? self::get_site_country() : (string) $country;
+    }
+
+    /**
+     * The country of the site.
+     *
+     * @return string Two-letter code, '' when the site names none: core keeps that as 0.
+     */
+    public static function get_site_country(): string {
+        global $CFG;
+        $country = (string) ($CFG->country ?? '');
+        return array_key_exists($country, get_string_manager()->get_list_of_countries(true, 'en')) ? $country : '';
     }
 
     /**

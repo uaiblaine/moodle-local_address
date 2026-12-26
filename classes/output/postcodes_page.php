@@ -17,6 +17,7 @@
 namespace local_address\output;
 
 use local_address\local\postcodes;
+use local_address\local\ready_table;
 use local_address\task\import_postcodes;
 
 /**
@@ -60,6 +61,63 @@ class postcodes_page implements \core\output\renderable, \core\output\templatabl
             'tables' => $tables,
             'hastables' => (bool) $tables,
             'waiting' => $waiting ? get_string('importswaiting', 'local_address', $waiting) : '',
+            'ready' => array_map(
+                fn(ready_table $table): array => self::export_ready($table, $countries[$table->country] ?? $table->country),
+                array_values(ready_table::get_all())
+            ),
+            'actionurl' => (new \core\url('/local/address/postcodes.php'))->out(false),
+            'sesskey' => sesskey(),
+        ];
+    }
+
+    /**
+     * A table that can be downloaded, what the site has of it and what comes next.
+     *
+     * @param ready_table $table The table.
+     * @param string $country The name of its country.
+     * @return array One entry of 'ready'.
+     */
+    private static function export_ready(ready_table $table, string $country): array {
+        $state = $table->get_state();
+        $date = fn(int $time): string => userdate($time, get_string('strftimedatetimeshort', 'langconfig'));
+        $a = [
+            'reason' => $state->problem === '' ? '' : ready_table::get_problem_text($state->problem),
+            'time' => $date($state->time),
+            'next' => $date($state->next),
+        ];
+        [$message, $type] = match (true) {
+            $state->status === ready_table::WAITING && $state->problem !== ''
+                => [get_string('readyretry', 'local_address', $a), 'warning'],
+            $state->status === ready_table::WAITING => [get_string('readywaiting', 'local_address'), 'info'],
+            $state->status === ready_table::FAILED => [get_string('readyfailed', 'local_address', $a), 'danger'],
+            $state->status === ready_table::CURRENT => [get_string('readycurrent', 'local_address'), 'success'],
+            $state->status === ready_table::OLD && $state->problem !== ''
+                => [get_string('readyoldfailed', 'local_address', $a), 'warning'],
+            $state->status === ready_table::OLD => [get_string('readyold', 'local_address'), 'info'],
+            default => ['', ''],
+        };
+        $first = $state->status === ready_table::NONE || $state->status === ready_table::FAILED;
+        $names = ['country' => $country, 'source' => $table->source];
+        return [
+            'code' => $table->country,
+            'country' => $country,
+            'source' => $table->source,
+            'about' => get_string('readytablesize', 'local_address', [
+                'postcodes' => number_format($table->postcodes, 0, '', get_string('thousandssep', 'langconfig')),
+                'size' => display_size($table->bytes),
+            ]),
+            'description' => $table->get_description(),
+            'message' => $message,
+            'type' => $type,
+            'canask' => $state->status !== ready_table::WAITING,
+            'first' => $first,
+            'asklabel' => $first
+                ? get_string('downloadtablelabel', 'local_address', $names)
+                : get_string('downloadtableagainlabel', 'local_address', $names),
+            'link' => $table->get_link(),
+            'steps' => get_string('manualimport', 'local_address', $names + [
+                'format' => get_string('importformattable', 'local_address'),
+            ]),
         ];
     }
 }

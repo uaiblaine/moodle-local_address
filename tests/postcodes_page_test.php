@@ -18,7 +18,10 @@ namespace local_address;
 
 use local_address\form\postcodes_form;
 use local_address\local\postcodes;
+use local_address\local\ready_table;
+use local_address\local\table_download;
 use local_address\output\postcodes_page;
+use local_address\task\download_postcodes;
 use local_address\task\import_postcodes;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -182,5 +185,67 @@ final class postcodes_page_test extends \advanced_testcase {
         ob_end_clean();
         $this->assertSame(1, $DB->count_records('local_address_postcode', ['country' => 'PT', 'source' => 'GeoNames']));
         $this->assertStringNotContainsString(get_string('importswaiting', 'local_address', 1), $this->visit());
+    }
+
+    /**
+     * A ready table is offered, and asked for with a post that carries the session key, by whoever configures the site.
+     *
+     * @return void
+     */
+    public function test_a_ready_table(): void {
+        global $DB;
+        $page = $this->visit();
+        $this->assertStringContainsString('931,493 postcodes', $page);
+        $this->assertStringContainsString(ready_table::get('BR')->get_link(), $page);
+        $this->assertStringContainsString('Source: IBGE 2022.', $page);
+        $queued = fn(): int => $DB->count_records('task_adhoc', ['classname' => '\\' . download_postcodes::class]);
+
+        $this->visit(['download' => 'BR', 'sesskey' => sesskey()]);
+        $this->assertSame('invalidsesskey', $this->visit([], ['download' => 'BR', 'sesskey' => 'x']));
+        $this->assertSame('errorimportoptions', $this->visit([], ['download' => 'PT', 'sesskey' => sesskey()]));
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertSame('accessdenied', $this->visit([], ['download' => 'BR', 'sesskey' => sesskey()]));
+        $this->assertSame(0, $queued());
+
+        $this->setAdminUser();
+        $this->assertSame('redirected', $this->visit([], ['download' => 'BR', 'sesskey' => sesskey()]));
+        $this->assertSame(1, $queued());
+        $page = $this->visit();
+        $this->assertStringContainsString('Waiting to be downloaded', $page);
+        $this->assertStringNotContainsString('name="download"', $page);
+    }
+
+    /**
+     * What the page says of a table in each state, and whether it can be asked for.
+     *
+     * @return void
+     */
+    public function test_the_states_of_a_ready_table(): void {
+        global $DB;
+        $table = ready_table::get('BR');
+        $table->record_problem(table_download::BUSY);
+        $page = $this->visit();
+        $this->assertStringContainsString('GitHub refused the download for now', $page);
+        $this->assertStringContainsString('No more attempts are planned', $page);
+        $this->assertStringContainsString('name="download"', $page);
+
+        download_postcodes::queue($table, 2);
+        $table->record_problem(table_download::DAMAGED);
+        $DB->set_field('task_adhoc', 'faildelay', 60, ['component' => 'local_address']);
+        $page = $this->visit();
+        $this->assertStringContainsString('is not the file this plugin expects', $page);
+        $this->assertStringContainsString('Next attempt:', $page);
+        $this->assertStringNotContainsString('name="download"', $page);
+
+        $DB->delete_records('task_adhoc', ['component' => 'local_address']);
+        postcodes::import(['postcode,latitude,longitude', '01310200,-23.5,-46.6'], postcodes::FORMAT_TABLE, 'BR', $table->source);
+        $table->record_import();
+        set_config('ready_BR', json_encode(['sha256' => 'x', 'problem' => 'missing', 'time' => 1]), 'local_address');
+        $page = $this->visit();
+        $this->assertStringContainsString('uses an earlier version of the table and tries again within a day', $page);
+        $table->record_import();
+        $page = $this->visit();
+        $this->assertStringContainsString('This site uses this table.', $page);
+        $this->assertStringContainsString('Download IBGE 2022 of Brazil again', $page);
     }
 }

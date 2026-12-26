@@ -43,7 +43,7 @@ if ($hassiteconfig) {
             'local_address/defaultcountry',
             new lang_string('defaultcountry', 'local_address'),
             new lang_string('defaultcountry_desc', 'local_address'),
-            $CFG->country ?? '',
+            \local_address\local\settings::get_site_country(),
             ['' => new lang_string('defaultcountrynone', 'local_address')] + get_string_manager()->get_list_of_countries(true)
         ));
 

@@ -29,6 +29,21 @@
         deleteurl - The page that asks whether to delete it.
         deletelabel - What the delete link is called, with the country and the source.
     * waiting - How many files wait to be imported, as a sentence; empty for none.
+    * ready - The tables that can be downloaded, each with:
+        code - Two-letter code of the country.
+        country - Name of the country.
+        source - What the table is called.
+        about - How many postcodes and bytes it has.
+        description - What it was made from.
+        message - What the site has of it and what comes next; empty for nothing to say.
+        type - Colour of the message: info, success, warning or danger.
+        canask - Whether it can be asked for now.
+        first - Whether the site does not have it.
+        asklabel - What the button is called, with the country and the source.
+        link - Where a browser gets the file.
+        steps - With what values to import the file by hand.
+    * actionurl - The page itself.
+    * sesskey - The session key.
 
     Example context (json):
     {
@@ -51,7 +66,25 @@
                 "deletelabel": "Delete GeoNames of Portugal"
             }
         ],
-        "waiting": "Files waiting to be imported: 1"
+        "waiting": "Files waiting to be imported: 1",
+        "ready": [
+            {
+                "code": "BR",
+                "country": "Brazil",
+                "source": "IBGE 2022",
+                "about": "931,493 postcodes, 6.3 MB.",
+                "description": "Made from the address register of the 2022 census of IBGE.",
+                "message": "This site uses this table.",
+                "type": "success",
+                "canask": true,
+                "first": false,
+                "asklabel": "Download IBGE 2022 of Brazil again",
+                "link": "https://example.com/data/br-ibge-2022.csv.gz",
+                "steps": "Import it in this page. Country: Brazil. Format: Table. Source: IBGE 2022."
+            }
+        ],
+        "actionurl": "https://example.com/local/address/postcodes.php",
+        "sesskey": "abc123"
     }
 }}
 <div class="local-address-postcodes mb-4">
@@ -92,4 +125,37 @@
     {{^hastables}}
         <p class="text-muted">{{#str}}nopostcodetables, local_address{{/str}}</p>
     {{/hastables}}
+    <h3 class="h4 mt-4">{{#str}}readytables, local_address{{/str}}</h3>
+    <p>{{#str}}readytables_desc, local_address{{/str}}</p>
+    {{#ready}}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <h4 class="h6 mb-1">{{country}}: {{source}}</h4>
+                        <p class="text-muted mb-0">{{about}} {{description}}</p>
+                    </div>
+                    {{#canask}}
+                        <form method="post" action="{{actionurl}}">
+                            <input type="hidden" name="sesskey" value="{{sesskey}}">
+                            <input type="hidden" name="download" value="{{code}}">
+                            <button type="submit" class="btn {{#first}}btn-primary{{/first}}{{^first}}btn-secondary{{/first}}" aria-label="{{asklabel}}">
+                                {{#first}}{{#str}}downloadtable, local_address{{/str}}{{/first}}{{^first}}{{#str}}downloadtableagain, local_address{{/str}}{{/first}}
+                            </button>
+                        </form>
+                    {{/canask}}
+                </div>
+                {{#message}}
+                    <div class="alert alert-{{type}} mt-3 mb-0" role="status">{{message}}</div>
+                {{/message}}
+                <details class="mt-3">
+                    <summary>{{#str}}manualheading, local_address{{/str}}</summary>
+                    <ol class="mt-2 mb-0">
+                        <li><a href="{{link}}">{{#str}}manualdownload, local_address{{/str}}</a></li>
+                        <li>{{steps}}</li>
+                    </ol>
+                </details>
+            </div>
+        </div>
+    {{/ready}}
 </div>

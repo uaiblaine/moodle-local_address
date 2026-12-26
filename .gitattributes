@@ -21,6 +21,7 @@
 /.moodle-plugin-ci.yml export-ignore
 /.phpcsignore         export-ignore
 /CLAUDE.md            export-ignore
+/data                 export-ignore
 /docs                 export-ignore
 /mutations            export-ignore
 /phpcs.xml            export-ignore

@@ -1,0 +1,4 @@
+[out:csv(::type,::id,::lat,::lon,"addr:postcode","addr:city","amenity","name";false;"|")][timeout:240];
+area["ISO3166-1"="BR"][admin_level=2]->.b;
+nwr["addr:postcode"]["amenity"~"^(university|college|hospital|townhall|courthouse|library|police|fire_station|school)$"](area.b);
+out center;
