@@ -42,7 +42,13 @@ final class table_download {
     public const DAMAGED = 'damaged';
 
     /** @var int The most seconds one service may take. */
-    private const SECONDS = 300;
+    private const SECONDS = 1800;
+
+    /** @var int Bytes a second under which a transfer is taken to have stopped, after STALLED seconds. */
+    private const SLOWEST = 1024;
+
+    /** @var int Seconds a transfer may stand still: a slow link is no failure. */
+    private const STALLED = 60;
 
     /** @var string What the last service answered, for the log. */
     private string $answer = '';
@@ -106,6 +112,8 @@ final class table_download {
             'CURLOPT_ENCODING' => 'identity',
             'CURLOPT_CONNECTTIMEOUT' => 15,
             'CURLOPT_TIMEOUT' => self::SECONDS,
+            'CURLOPT_LOW_SPEED_LIMIT' => self::SLOWEST,
+            'CURLOPT_LOW_SPEED_TIME' => self::STALLED,
             'CURLOPT_NOPROGRESS' => false,
             'CURLOPT_PROGRESSFUNCTION' => self::stop_after($table->bytes),
         ]);

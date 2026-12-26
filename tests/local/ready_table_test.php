@@ -100,7 +100,10 @@ final class ready_table_test extends \advanced_testcase {
         $this->assertSame(2, $options['CURLOPT_SSL_VERIFYHOST']);
         $this->assertSame(0, $options['CURLOPT_FOLLOWLOCATION']);
         $this->assertSame('identity', $options['CURLOPT_ENCODING']);
-        $this->assertGreaterThan(0, $options['CURLOPT_TIMEOUT']);
+        // Bounded, and long enough for a slow link: what ends early is a transfer that stands still.
+        $this->assertGreaterThan(900, $options['CURLOPT_TIMEOUT']);
+        $this->assertLessThanOrEqual(1800, $options['CURLOPT_TIMEOUT']);
+        $this->assertSame([1024, 60], [$options['CURLOPT_LOW_SPEED_LIMIT'], $options['CURLOPT_LOW_SPEED_TIME']]);
         $this->assertFalse($options['CURLOPT_NOPROGRESS']);
         $this->assertStringContainsString(parse_url($CFG->wwwroot, PHP_URL_HOST), \core_useragent::get_moodlebot_useragent());
         $this->assertStringNotContainsString(parse_url($CFG->wwwroot, PHP_URL_HOST), $options['CURLOPT_USERAGENT']);
