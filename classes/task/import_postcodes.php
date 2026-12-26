@@ -90,6 +90,12 @@ class import_postcodes extends \core\task\adhoc_task {
             $stream = $file->get_content_file_handle();
             try {
                 $result = postcodes::import($stream, (string) $data->format, (string) $data->country, (string) $data->source);
+                if ($result->imported) {
+                    rewind($stream);
+                    $hash = hash_init('sha256');
+                    hash_update_stream($hash, $stream);
+                    postcodes::note_file((string) $data->country, (string) $data->source, hash_final($hash));
+                }
             } finally {
                 fclose($stream);
             }

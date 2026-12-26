@@ -35,8 +35,18 @@ $string['defaultcountrynone'] = 'None';
 $string['deletepostcodesconfirm'] = 'Delete the postcodes of {$a->country} imported from {$a->source}? The addresses they locate will have no location until another table is imported.';
 $string['deletepostcodeslabel'] = 'Delete {$a->source} of {$a->country}';
 $string['district'] = 'District';
+$string['downloadqueued'] = 'The table will be downloaded and imported in the background, usually within a few minutes.';
+$string['downloadtable'] = 'Download and import';
+$string['downloadtableagain'] = 'Download again';
+$string['downloadtableagainlabel'] = 'Download {$a->source} of {$a->country} again';
+$string['downloadtablelabel'] = 'Download and import {$a->source} of {$a->country}';
 $string['errorcoordinates'] = 'Type a latitude from -90 to 90 and a longitude from -180 to 180, or leave both empty.';
 $string['errorcoordinatesalone'] = 'Type the address of these coordinates too.';
+$string['errordownloadbusy'] = 'GitHub refused the download for now. It does so after many requests from the same address, and a proxy on the way can do so too.';
+$string['errordownloaddamaged'] = 'What was downloaded is not the file this plugin expects, so it was not used. A proxy or a filter on the way may have changed it.';
+$string['errordownloadimport'] = 'The file was downloaded, but it could not be imported. The log of the task says why.';
+$string['errordownloadmissing'] = 'The file was not found at its address. A newer version of this plugin may have another one.';
+$string['errordownloadunreachable'] = 'This server could not get the file from GitHub: there was no answer, or the download did not finish. The cause may be a firewall, a proxy, the list of blocked hosts of this site, a slow connection or a full temporary directory.';
 $string['errorimportbroken'] = 'The file breaks off or is damaged, so the import stopped. No postcode was removed. Get the file again and import it again.';
 $string['errorimportdisk'] = 'The temporary directory of the server could not hold the file, so the import stopped. No postcode was removed.';
 $string['errorimportoptions'] = 'The country, the source or the format of the import is not valid.';
@@ -54,7 +64,7 @@ $string['googleheading_desc'] = 'Optional and paid by use, in your own Google Cl
 $string['importformat'] = 'Format';
 $string['importformat_help'] = 'How the file is written.
 
-* **Table**: a CSV file whose first line is country,postcode,latitude,longitude,spread. The separator is a comma or a semicolon. The spread is the distance, in metres, that holds 90 % of the addresses of the postcode; 0 when it is not known.
+* **Table**: a CSV file whose first line is country,postcode,latitude,longitude,spread. The separator is a comma or a semicolon. The spread says how far, in metres, an address of the postcode may be from the point: the distance that holds 90 % of them, or a larger one where whoever made the table doubts the point, as when a postcode seen in few addresses is far from the ones with similar numbers. 0 when it is not known.
 * **GeoNames**: a postal code file of a country, as downloaded from GeoNames and unpacked.
 
 When to use each one:
@@ -83,6 +93,9 @@ $string['locatedmanual'] = 'Located by the coordinates.';
 $string['locatedpostcode'] = 'Located at the area of the postcode.';
 $string['locatedstreet'] = 'Located at the street.';
 $string['longitude'] = 'Longitude';
+$string['manualdownload'] = 'Download the file with your browser';
+$string['manualheading'] = 'When this server cannot download it';
+$string['manualimport'] = 'Import it in the form of this page, with these values. Country: {$a->country}. Format: {$a->format}. Source: {$a->source}.';
 $string['maxspread'] = 'Largest spread';
 $string['maxspread_desc'] = 'How far apart, in metres, the addresses of a postcode may be for the postcode to say where one of them is. Above it only the town is known, and no distance is measured. A larger number locates more people and less exactly. Example: with 2000, a postcode of one street counts and the single postcode of a whole town does not.';
 $string['nopostcodetables'] = 'No postcode table was imported yet.';
@@ -134,6 +147,16 @@ $string['privacy:metadata:local_address_location:timeplace'] = 'When Google last
 $string['privacy:metadata:local_address_location:userid'] = 'The person whose address it is.';
 $string['privacy:metadata:viacep'] = 'When a person types a Brazilian postcode, their browser asks ViaCEP for its street, district, city and state.';
 $string['privacy:metadata:viacep:postcode'] = 'The postcode.';
+$string['readycurrent'] = 'This site uses this table.';
+$string['readyfailed'] = '{$a->reason} Last attempt: {$a->time}. No more attempts are planned. Try again later, or import the file by hand.';
+$string['readyold'] = 'This site uses an earlier version of this table. The new one is downloaded by itself within a day.';
+$string['readyoldfailed'] = '{$a->reason} Last attempt: {$a->time}. This site uses an earlier version of the table and tries again within a day.';
+$string['readyretry'] = '{$a->reason} Last attempt: {$a->time}. Next attempt: {$a->next}.';
+$string['readytablebr'] = 'Made from the address register of the 2022 census of IBGE.';
+$string['readytables'] = 'Ready tables';
+$string['readytables_desc'] = 'Tables made for this plugin from open data. The server downloads the file from GitHub, or from jsDelivr when GitHub does not give it, and checks that it is the right one. The request does not say which site makes it. A ready table takes the place of what the site has under the same name.';
+$string['readytablesize'] = '{$a->postcodes} postcodes, {$a->size}.';
+$string['readywaiting'] = 'Waiting to be downloaded and imported. The cron of the site does it, usually within a few minutes.';
 $string['refreshlimit'] = 'Requests a month';
 $string['refreshlimit_desc'] = 'How many times a month the server may ask Google where a place is, to renew locations that ran out. Each place counts as one. When the number is reached, the renewals wait for the next month; 0 stops them. Searches made by people in the form are not counted here: limit them in Google Cloud. Example: with 10000, a site with 2,000 located people can renew all of them five times a month.';
 $string['removelocation'] = 'Remove location';
@@ -149,9 +172,11 @@ $string['serverkey_desc'] = 'The Google Maps key the server uses to renew locati
 $string['settingspage'] = 'Address library settings';
 $string['state'] = 'State';
 $string['street'] = 'Street';
+$string['taskdownloadpostcodes'] = 'Download a postcode table';
 $string['taskexpirelocations'] = 'Delete the locations that ran out';
 $string['taskimportpostcodes'] = 'Import a postcode table';
 $string['taskrefreshlocations'] = 'Renew locations with Google';
+$string['taskupdatepostcodes'] = 'Keep the downloaded postcode tables up to date';
 $string['timeimported'] = 'Imported on';
 $string['typeaddress'] = 'Type the address';
 $string['typecoordinates'] = 'Type the coordinates';

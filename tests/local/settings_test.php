@@ -46,6 +46,12 @@ final class settings_test extends \advanced_testcase {
         $this->assertSame(2000, settings::get_max_spread());
         $this->assertSame(['', ''], [settings::get_server_key(), settings::get_browser_key()]);
 
+        // Core keeps 0 for a site that names no country.
+        foreach (['0', '', null, 'XX'] as $none) {
+            $CFG->country = $none;
+            $this->assertSame('', settings::get_default_country(), var_export($none, true));
+        }
+
         set_config('defaultcountry', '', 'local_address');
         set_config('viacep', '0', 'local_address');
         set_config('refreshlimit', '-5', 'local_address');
@@ -54,6 +60,30 @@ final class settings_test extends \advanced_testcase {
         $this->assertFalse(settings::is_viacep_enabled());
         $this->assertSame(0, settings::get_refresh_limit());
         $this->assertSame(0, settings::get_max_spread());
+    }
+
+    /**
+     * The default of each setting can be saved, so that none comes back as new on every upgrade.
+     *
+     * @return void
+     */
+    public function test_every_default_is_saved(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/adminlib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        foreach (['0' => '', 'PT' => 'PT'] as $country => $saved) {
+            $CFG->country = (string) $country;
+            unset_config('defaultcountry', 'local_address');
+            $page = admin_get_root(true)->locate('local_address');
+            foreach ($page->settings as $setting) {
+                if (!$setting instanceof \admin_setting_heading) {
+                    $this->assertSame('', $setting->write_setting($setting->get_defaultsetting()), $setting->name);
+                    $this->assertNotNull($setting->get_setting(), $setting->name);
+                }
+            }
+            $this->assertSame($saved, get_config('local_address', 'defaultcountry'));
+        }
     }
 
     /**

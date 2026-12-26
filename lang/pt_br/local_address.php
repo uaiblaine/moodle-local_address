@@ -35,8 +35,18 @@ $string['defaultcountrynone'] = 'Nenhum';
 $string['deletepostcodesconfirm'] = 'Excluir os CEPs de {$a->country} importados de {$a->source}? Os endereços que eles localizam ficarão sem localização até que outra tabela seja importada.';
 $string['deletepostcodeslabel'] = 'Excluir {$a->source} de {$a->country}';
 $string['district'] = 'Bairro';
+$string['downloadqueued'] = 'A tabela será baixada e importada em segundo plano, normalmente em poucos minutos.';
+$string['downloadtable'] = 'Baixar e importar';
+$string['downloadtableagain'] = 'Baixar de novo';
+$string['downloadtableagainlabel'] = 'Baixar de novo {$a->source} de {$a->country}';
+$string['downloadtablelabel'] = 'Baixar e importar {$a->source} de {$a->country}';
 $string['errorcoordinates'] = 'Digite uma latitude de -90 a 90 e uma longitude de -180 a 180, ou deixe as duas em branco.';
 $string['errorcoordinatesalone'] = 'Digite também o endereço destas coordenadas.';
+$string['errordownloadbusy'] = 'O GitHub recusou o download por enquanto. Ele faz isso depois de muitos pedidos do mesmo endereço, e um proxy no caminho também pode fazer.';
+$string['errordownloaddamaged'] = 'O que foi baixado não é o arquivo que este plugin espera, por isso não foi usado. Um proxy ou um filtro no caminho pode tê-lo alterado.';
+$string['errordownloadimport'] = 'O arquivo foi baixado, mas não pôde ser importado. O log da tarefa diz o motivo.';
+$string['errordownloadmissing'] = 'O arquivo não foi encontrado no endereço. Uma versão mais nova deste plugin pode ter outro.';
+$string['errordownloadunreachable'] = 'Este servidor não conseguiu obter o arquivo do GitHub: não houve resposta ou o download não terminou. A causa pode ser um firewall, um proxy, a lista de endereços bloqueados deste site, uma conexão lenta ou um diretório temporário cheio.';
 $string['errorimportbroken'] = 'O arquivo está cortado ou danificado, por isso a importação parou. Nenhum CEP foi removido. Baixe o arquivo de novo e repita a importação.';
 $string['errorimportdisk'] = 'O arquivo não coube no diretório temporário do servidor, por isso a importação parou. Nenhum CEP foi removido.';
 $string['errorimportoptions'] = 'O país, a fonte ou o formato da importação não é válido.';
@@ -54,7 +64,7 @@ $string['googleheading_desc'] = 'Opcional e pago pelo uso, na sua própria conta
 $string['importformat'] = 'Formato';
 $string['importformat_help'] = 'Como o arquivo está escrito.
 
-* **Tabela**: um arquivo CSV cuja primeira linha é country,postcode,latitude,longitude,spread. O separador é vírgula ou ponto e vírgula. O espalhamento (spread) é a distância, em metros, que reúne 90 % dos endereços do CEP; 0 quando não se sabe.
+* **Tabela**: um arquivo CSV cuja primeira linha é country,postcode,latitude,longitude,spread. O separador é vírgula ou ponto e vírgula. O espalhamento (spread) diz a que distância do ponto, em metros, um endereço do CEP pode estar: a distância que reúne 90 % deles, ou uma maior quando quem fez a tabela desconfia do ponto, como em um CEP visto em poucos endereços e longe dos CEPs de número parecido. 0 quando não se sabe.
 * **GeoNames**: o arquivo de códigos postais de um país, como baixado do GeoNames e descompactado.
 
 Quando usar cada um:
@@ -83,6 +93,9 @@ $string['locatedmanual'] = 'Localizado pelas coordenadas.';
 $string['locatedpostcode'] = 'Localizado na região do CEP.';
 $string['locatedstreet'] = 'Localizado na rua.';
 $string['longitude'] = 'Longitude';
+$string['manualdownload'] = 'Baixe o arquivo com o seu navegador';
+$string['manualheading'] = 'Quando este servidor não consegue baixar';
+$string['manualimport'] = 'Importe-o no formulário desta página, com estes valores. País: {$a->country}. Formato: {$a->format}. Fonte: {$a->source}.';
 $string['maxspread'] = 'Maior espalhamento';
 $string['maxspread_desc'] = 'A que distância, em metros, os endereços de um CEP podem estar uns dos outros para que o CEP diga onde fica um deles. Acima disso só se conhece a cidade, e nenhuma distância é medida. Um número maior localiza mais pessoas, com menos exatidão. Exemplo: com 2000, o CEP de uma rua conta e o CEP único de uma cidade inteira não.';
 $string['nopostcodetables'] = 'Nenhuma tabela de CEPs foi importada ainda.';
@@ -134,6 +147,16 @@ $string['privacy:metadata:local_address_location:timeplace'] = 'Quando o Google 
 $string['privacy:metadata:local_address_location:userid'] = 'A pessoa dona do endereço.';
 $string['privacy:metadata:viacep'] = 'Quando uma pessoa digita um CEP, o navegador dela pergunta ao ViaCEP a rua, o bairro, a cidade e o estado.';
 $string['privacy:metadata:viacep:postcode'] = 'O CEP.';
+$string['readycurrent'] = 'Este site usa esta tabela.';
+$string['readyfailed'] = '{$a->reason} Última tentativa: {$a->time}. Nenhuma outra está prevista. Tente de novo mais tarde ou importe o arquivo manualmente.';
+$string['readyold'] = 'Este site usa uma versão anterior desta tabela. A nova é baixada sozinha em até um dia.';
+$string['readyoldfailed'] = '{$a->reason} Última tentativa: {$a->time}. Este site usa uma versão anterior da tabela e tenta de novo em até um dia.';
+$string['readyretry'] = '{$a->reason} Última tentativa: {$a->time}. Próxima tentativa: {$a->next}.';
+$string['readytablebr'] = 'Feita a partir do cadastro de endereços do Censo 2022 do IBGE.';
+$string['readytables'] = 'Tabelas prontas';
+$string['readytables_desc'] = 'Tabelas feitas para este plugin a partir de dados abertos. O servidor baixa o arquivo do GitHub, ou do jsDelivr quando o GitHub não o entrega, e confere se é o arquivo certo. O pedido não diz qual site o faz. Uma tabela pronta substitui o que o site tem com o mesmo nome.';
+$string['readytablesize'] = '{$a->postcodes} CEPs, {$a->size}.';
+$string['readywaiting'] = 'Aguardando para ser baixada e importada. O cron do site faz isso, normalmente em poucos minutos.';
 $string['refreshlimit'] = 'Consultas por mês';
 $string['refreshlimit_desc'] = 'Quantas vezes por mês o servidor pode perguntar ao Google onde fica um lugar, para renovar as localizações vencidas. Cada lugar conta como uma consulta. Ao atingir o número, as renovações esperam o mês seguinte; 0 as interrompe. As buscas feitas pelas pessoas no formulário não são contadas aqui: limite-as no Google Cloud. Exemplo: com 10000, um site com 2.000 pessoas localizadas pode renovar todas cinco vezes por mês.';
 $string['removelocation'] = 'Remover localização';
@@ -149,9 +172,11 @@ $string['serverkey_desc'] = 'A chave do Google Maps que o servidor usa para reno
 $string['settingspage'] = 'Configurações da biblioteca de endereços';
 $string['state'] = 'Estado';
 $string['street'] = 'Rua';
+$string['taskdownloadpostcodes'] = 'Baixar uma tabela de CEPs';
 $string['taskexpirelocations'] = 'Apagar as localizações vencidas';
 $string['taskimportpostcodes'] = 'Importar uma tabela de CEPs';
 $string['taskrefreshlocations'] = 'Renovar localizações com o Google';
+$string['taskupdatepostcodes'] = 'Manter atualizadas as tabelas de CEPs baixadas';
 $string['timeimported'] = 'Importada em';
 $string['typeaddress'] = 'Digitar o endereço';
 $string['typecoordinates'] = 'Digitar as coordenadas';

@@ -118,6 +118,22 @@ final class postcodes {
     }
 
     /**
+     * Whether a country has postcodes from a source.
+     *
+     * @param string $country Two-letter code.
+     * @param string $source The source, in any case.
+     * @return bool True for one or more.
+     */
+    public static function has_source(string $country, string $source): bool {
+        global $DB;
+        return $DB->record_exists_select(
+            self::TABLE,
+            'country = :country AND ' . self::is_source(),
+            ['country' => $country, 'source' => self::clean_source($source)]
+        );
+    }
+
+    /**
      * Delete what one source gave for one country.
      *
      * @param string $country Two-letter code.
@@ -131,12 +147,39 @@ final class postcodes {
         $count = $DB->count_records_select(self::TABLE, $where, $key);
         if ($count) {
             $DB->delete_records_select(self::TABLE, $where, $key);
+            self::note_file($country, $source);
             \local_address\event\postcodes_deleted::create([
                 'context' => \core\context\system::instance(),
                 'other' => $key + ['total' => $count],
             ])->trigger();
         }
         return $count;
+    }
+
+    /**
+     * Keep whether what a country has from a source is the table this plugin offers.
+     *
+     * After an import by hand, or a deletion. The ready table that a browser
+     * downloaded is the same table; one with its name that somebody else made
+     * is not to be written over, nor a deleted one brought back. So a download
+     * that waits for its next attempt is not wanted any more.
+     *
+     * @param string $country Two-letter code.
+     * @param string $source The source, in any case.
+     * @param string $sha256 The SHA-256 of the file that was imported, in hexadecimal; '' after a deletion.
+     * @return void
+     */
+    public static function note_file(string $country, string $source, string $sha256 = ''): void {
+        $table = ready_table::get($country);
+        if (!$table || \core_text::strtolower(self::clean_source($source)) !== \core_text::strtolower($table->source)) {
+            return;
+        }
+        \local_address\task\download_postcodes::cancel($country);
+        if (hash_equals($table->sha256, $sha256)) {
+            $table->record_import();
+        } else {
+            $table->forget();
+        }
     }
 
     /**

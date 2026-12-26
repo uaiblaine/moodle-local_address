@@ -55,6 +55,16 @@ if (optional_param('delete', 0, PARAM_BOOL)) {
     return;
 }
 
+if (data_submitted() && ($country = optional_param('download', '', PARAM_ALPHA)) !== '') {
+    require_sesskey();
+    $table = \local_address\local\ready_table::get($country);
+    if (!$table) {
+        throw new \core\exception\moodle_exception('errorimportoptions', 'local_address', $pageurl);
+    }
+    \local_address\task\download_postcodes::queue($table, (int) $USER->id);
+    redirect($pageurl, get_string('downloadqueued', 'local_address'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
 $form = new \local_address\form\postcodes_form($pageurl->out(false));
 if ($data = $form->get_data()) {
     $itemid = (int) $data->postcodefile;

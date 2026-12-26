@@ -82,12 +82,15 @@ classes/location.php          read-only answer; snap() for who may not read the 
 classes/source.php            what a field plugin implements as \<component>\address_source
 classes/local/store.php       every rule about a row: what a save keeps, what a read is worth
 classes/local/postcodes.php   the open data tables: import, lookup, delete
+classes/local/ready_table.php the tables a site can download: address, size, SHA-256, and what became of it
+classes/local/table_download.php the one that fetches them
 classes/local/coordinates.php the one reader of coordinates from outside, and the haversine
 classes/local/settings.php    the one reader of each setting
 classes/local/usage.php       the monthly budget
 classes/local/provider/       Google, from the server, by place ID
 classes/form/address_element  the element fields use (with amd/src and styles.css)
-classes/task/                 expire (daily), refresh and import (ad hoc)
+classes/task/                 expire and update (daily); refresh, import and download (ad hoc)
+data/                         the table files and how they are made; export-ignored, served by GitHub from main
 ```
 
 ## Versions
@@ -96,9 +99,8 @@ One branch, for Moodle 5.3: `20261005XX`, counting up from `$plugin->requires`.
 
 ## Releases
 
-A release tag (`v<major>.<minor>.0.<N>`) publishes to the CAMP registry (camp-registry.org,
-`.github/workflows/camp-release.yml`, which pins `.camp/listing.yml` and its screenshots from
-`docs/screenshots/camp/`) and to the Moodle plugins directory. Before tagging: `mdl shots
+None yet, and the CAMP listing (`.camp/listing.yml`, its screenshots and `camp-release.yml`) is still to be added
+before the first tag. A tag is `v<major>.<minor>.0.<N>`. Before tagging: `mdl shots
 moodle-local_address` if the UI changed, then `mdl release-check moodle-local_address` on every release branch.
 No tag without the owner's word (fleet file, "Plugins directory readiness").
 
@@ -145,6 +147,18 @@ No tag without the owner's word (fleet file, "Plugins directory readiness").
 - **GeoNames has a line for each place, anywhere in the file**: the lines are parted by postcode into temporary
   files on the node, and no country has to fit in memory. A postcode keeps 1,000 places at most, and beyond them its
   spread is measured to the corner of their box. A national table in the CSV format is 930,000 lines.
+- **A ready table is what `ready_table::TABLES` says, to the byte.** A new version gets a new file name in `data/` (jsDelivr
+  and proxies cache a name for days) and stays beside the old one, which the installed versions of the plugin still ask
+  for. The file reaches `main` before, or with, the version that names it.
+- **The mark `ready_<country>` says that the site's table is the ready one.** `postcodes::note_file()` sets it after an import
+  by hand of the same bytes, removes it after a deletion or another file under the same name, and cancels a download that
+  waits for its next attempt. So no task brings back or writes over what an administrator decided.
+- **What the site has comes before how the last attempt went** (`get_state()`): an update that failed stays `OLD`, and the
+  daily task asks for it again.
+- The download throws and core repeats it (12 attempts, 1 minute doubling to a day). Never queue it at install: a site asks
+  for it, and Behat's installation runs the queue and dies on a task that throws.
+- Core's `\curl` names the site in its user agent and asks for compressed answers, which would unpack the file on the way.
+- `$CFG->country` is `'0'` when the site names no country: read it through `settings::get_site_country()`.
 - Coordinates are read by the shape of the text, not by `(float)`: `1e400` is infinity and `NAN` is 0 to PHP.
   0,0 is refused: it is what programs write for "unknown".
 

@@ -53,9 +53,41 @@ Plugins -> Local plugins -> Address library*.
 Postcode tables
 ---------------
 
-*Address library -> Postcode tables* lists the tables of the site, imports a
-file in the background and deletes a table. A file too big to upload is
-imported from the server's disk, plain or compressed with gzip:
+*Site administration -> Plugins -> Local plugins -> Address library -> Postcode
+tables* lists the tables of the site, downloads a ready one, imports a file in
+the background and deletes a table.
+
+### The ready table of Brazil
+
+931,493 postcodes made from the address register of the 2022 census of IBGE, a
+file of 6.6 MB. It is in the `data` directory of this repository, with how it
+was made, and not in the package of the plugin.
+
+- **Download and import** queues a task. The server gets the file from GitHub,
+  or from jsDelivr when GitHub does not give it, and uses it only when its size
+  and its SHA-256 are the ones this version of the plugin knows.
+- When neither gives it, the task tries again after one minute, two, four and
+  so on, twelve times in about a day and a half, and the page says why it failed
+  and when the next attempt is. The table the site has answers meanwhile.
+- **When the server cannot download it**, the page links to the file: get it
+  with a browser and import it in the form below, with the values the page
+  gives. From the command line, `--download` does what the button does:
+
+      sudo -u www-data php local/address/cli/import_postcodes.php --country=BR --download
+
+- A site that downloaded the table gets a new version of it by itself, within a
+  day of the plugin's upgrade, and keeps asking until it comes. A table deleted,
+  or imported from another file under the same name, is left alone, and a
+  download that was waiting is cancelled.
+
+A postcode shared by a whole town, or spread over more than the *Largest spread*
+setting, says only which town. In the census that is 44 % of the addresses of
+Brazil: from 9 % in the Federal District to 81 % in Maranhão.
+
+### A file of yours
+
+A file too big to upload is imported from the server's disk, plain or
+compressed with gzip:
 
     sudo -u www-data php local/address/cli/import_postcodes.php --file=/tmp/br.csv.gz --country=BR --source="IBGE 2022"
 
@@ -72,7 +104,7 @@ semicolon. The first line names them, in any order.
 | `country` | Two-letter code. May be left out of a file of one country |
 | `postcode` | In any spelling; only letters and digits are kept |
 | `latitude`, `longitude` | Degrees, the middle of the addresses of the postcode. A decimal comma is read when the separator is a semicolon |
-| `spread` | The distance, in metres, that holds 90 % of the addresses of the postcode. Optional; 0 or empty when unknown |
+| `spread` | How far, in metres, an address of the postcode may be from the point: the distance that holds 90 % of them, or a larger one where whoever made the table doubts the point. The table of Brazil does so for a postcode met at fewer than 10 addresses and more than 5 km from the ones with similar numbers. Optional; 0 or empty when unknown |
 
 **GeoNames** (`geonames`): the file of a country from
 https://download.geonames.org/export/zip/, unpacked. A postcode with several
@@ -125,10 +157,11 @@ Outside services
 |---|---|---|---|
 | [ViaCEP](https://viacep.com.br) | The person's browser | The postcode | They typed a Brazilian postcode. Never when the form is saved |
 | Google Maps, Places | The person's browser | What they type in the search box | After they press the search button |
+| GitHub, then [jsDelivr](https://www.jsdelivr.com) | The server | The name of the file. Not which site asks | An administrator asked for a ready table, or its new version came with an upgrade |
 | Google Geocoding | The server | The identifier of a place, and the server key | A plugin asks to renew locations that ran out. No address and nothing about the person is sent |
 
 With *Fill in Brazilian addresses from the postcode* and *Locate addresses with
-Google Maps* off, nothing leaves the site.
+Google Maps* off, and no ready table downloaded, nothing leaves the site.
 
 
 Capabilities
@@ -147,7 +180,7 @@ Settings
 --------
 
 - `local_address/defaultcountry`: the country of an address that names none.
-  Default: the country of the site.
+  Default: the country of the site, or none when the site names none.
 - `local_address/maxspread`: metres of spread up to which a postcode locates an
   address. Default: 2000.
 - `local_address/viacep`: fill in Brazilian addresses from the postcode.
@@ -166,7 +199,10 @@ Tasks
 
 - *Delete the locations that ran out*, every day at 4: deletes the coordinates
   of Google's older than 29 days, and import files left behind for 35 days.
-- *Renew locations with Google* and *Import a postcode table* run in the
+- *Keep the downloaded postcode tables up to date*, every day: queues the
+  download of a table the site has in an earlier version. It asks no service.
+- *Download a postcode table*, *Renew locations with Google* and *Import a
+  postcode table* run in the
   background when they are asked for. Their results are in the task logs. A
   place that several addresses share is asked about once.
 
@@ -242,8 +278,10 @@ Troubleshooting
 Credits
 -------
 
-Postcode tables can be made from open data of
-[IBGE](https://www.ibge.gov.br) (the address register of the 2022 census) and of
+The ready table of Brazil is made from the address register of the 2022 census
+(Cadastro Nacional de Endereços para Fins Estatísticos) of
+[IBGE](https://www.ibge.gov.br), open data of the Brazilian federal government.
+IBGE did not make or check the table. Tables can also be made from
 [GeoNames](https://www.geonames.org). Neither ships with the plugin.
 
 
