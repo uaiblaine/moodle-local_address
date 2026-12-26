@@ -1,0 +1,95 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_address/postcodes_page
+
+    The postcode tables of the site, by country and source.
+
+    Context variables required for this template:
+    * hastables - Whether there is any table.
+    * tables - The tables, each with:
+        country - Name of the country.
+        source - What the data was called when it was imported.
+        total - Number of postcodes, formatted.
+        timeimported - When it was imported, formatted.
+        deleteurl - The page that asks whether to delete it.
+        deletelabel - What the delete link is called, with the country and the source.
+    * waiting - How many files wait to be imported, as a sentence; empty for none.
+
+    Example context (json):
+    {
+        "hastables": true,
+        "tables": [
+            {
+                "country": "Brazil",
+                "source": "IBGE 2022",
+                "total": "931,499",
+                "timeimported": "25/12/26, 10:30",
+                "deleteurl": "https://example.com/local/address/postcodes.php?delete=1&country=BR&source=IBGE+2022",
+                "deletelabel": "Delete IBGE 2022 of Brazil"
+            },
+            {
+                "country": "Portugal",
+                "source": "GeoNames",
+                "total": "197,370",
+                "timeimported": "25/12/26, 10:45",
+                "deleteurl": "https://example.com/local/address/postcodes.php?delete=1&country=PT&source=GeoNames",
+                "deletelabel": "Delete GeoNames of Portugal"
+            }
+        ],
+        "waiting": "Files waiting to be imported: 1"
+    }
+}}
+<div class="local-address-postcodes mb-4">
+    <p>{{#str}}postcodetables_desc, local_address{{/str}}</p>
+    {{#waiting}}
+        <div class="alert alert-info" role="status">{{waiting}}</div>
+    {{/waiting}}
+    {{#hastables}}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}country{{/str}}</th>
+                        <th scope="col">{{#str}}importsource, local_address{{/str}}</th>
+                        <th scope="col" class="text-end">{{#str}}postcodes, local_address{{/str}}</th>
+                        <th scope="col">{{#str}}timeimported, local_address{{/str}}</th>
+                        <th scope="col"><span class="visually-hidden">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#tables}}
+                        <tr>
+                            <td>{{country}}</td>
+                            <td>{{source}}</td>
+                            <td class="text-end">{{total}}</td>
+                            <td>{{timeimported}}</td>
+                            <td class="text-end">
+                                <a href="{{deleteurl}}" class="btn btn-link btn-sm text-danger text-decoration-none" aria-label="{{deletelabel}}">
+                                    {{#str}}delete{{/str}}
+                                </a>
+                            </td>
+                        </tr>
+                    {{/tables}}
+                </tbody>
+            </table>
+        </div>
+    {{/hastables}}
+    {{^hastables}}
+        <p class="text-muted">{{#str}}nopostcodetables, local_address{{/str}}</p>
+    {{/hastables}}
+</div>

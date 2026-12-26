@@ -1,0 +1,221 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_address/address_element
+
+    The form element of an address. Without JavaScript the parts are typed by hand;
+    local_address/address shows and hides the regions and moves the notices.
+
+    Context variables required for this template:
+    * elementid - Id of the element.
+    * elementname - Name of the element.
+    * elementlabel - Label of the group, plain text.
+    * iderror - Id of the error of the element.
+    * required - Whether the form requires the element.
+    * haserror - Whether the element has an error.
+    * requiredvalue - '1' when there is an address, '' when there is none.
+    * fields - List of contexts of local_address/address_field.
+    * google - Whether the search is offered.
+    * distancenotice - Whether to say that distances are measured.
+    * bypostcode - Whether the address starts by its postcode.
+    * coordinates - Whether the coordinates may be typed.
+    * placeid, latitude, longitude, accuracy, locatedfor, consent - What is known of the location.
+    * canremove, removechecked, canrestore, restorechecked - The two boxes of who has no JavaScript.
+    * notice - Context of local_address/address_notice, null for none.
+    * notices - List of every notice.
+    * config - Settings of the script, JSON.
+    * stringresults, stringsearch - Texts the script completes.
+
+    Example context (json):
+    {
+        "elementid": "id_profile_field_home",
+        "elementname": "profile_field_home",
+        "elementlabel": "Home address",
+        "iderror": "id_error_profile_field_home",
+        "required": true,
+        "haserror": false,
+        "requiredvalue": "1",
+        "fields": [
+            {
+                "part": "postcode",
+                "partid": "id_profile_field_home_postcode",
+                "partname": "profile_field_home[postcode]",
+                "partlabel": "Postcode",
+                "width": "third",
+                "value": "01310-200",
+                "maxlength": 16,
+                "autocomplete": "postal-code",
+                "invalid": false,
+                "ispostcode": true,
+                "optional": false
+            },
+            {
+                "part": "city",
+                "partid": "id_profile_field_home_city",
+                "partname": "profile_field_home[city]",
+                "partlabel": "City/town",
+                "width": "third",
+                "value": "São Paulo",
+                "maxlength": 100,
+                "autocomplete": "address-level2",
+                "invalid": false
+            }
+        ],
+        "google": true,
+        "distancenotice": true,
+        "bypostcode": true,
+        "coordinates": false,
+        "placeid": "",
+        "latitude": "",
+        "longitude": "",
+        "accuracy": "",
+        "locatedfor": "",
+        "consent": 0,
+        "canremove": true,
+        "removechecked": false,
+        "canrestore": false,
+        "restorechecked": false,
+        "notice": {
+            "kind": "building",
+            "tone": "ok",
+            "title": "Located at the building.",
+            "text": "The complement stays in Moodle.",
+            "hasremove": true
+        },
+        "notices": [
+            {
+                "kind": "removed",
+                "tone": "info",
+                "title": "Location removed.",
+                "text": "",
+                "hasrestore": true
+            }
+        ],
+        "config": "{}",
+        "stringresults": "Addresses found: {count}",
+        "stringsearch": "Search for {text} with Google Maps"
+    }
+}}
+<div id="{{elementid}}" class="local_address" role="group" tabindex="-1" aria-label="{{elementlabel}}"
+    {{#haserror}}aria-describedby="{{iderror}}"{{/haserror}} data-region="local_address-element" data-config="{{config}}"
+    data-string-results="{{stringresults}}" data-string-search="{{stringsearch}}"
+    data-string-coordinates="{{#str}}typecoordinates, local_address{{/str}}">
+    {{#required}}
+        {{! Formslib's client rule looks up form.elements[name], which also answers by id. }}
+        <input type="hidden" id="{{elementname}}" value="{{requiredvalue}}" data-region="required">
+    {{/required}}
+    <div class="local_address-search" data-region="search" hidden>
+        <label for="{{elementid}}_search">{{#str}}searchaddress, local_address{{/str}}</label>
+        <input type="text" id="{{elementid}}_search" class="form-control" role="combobox" autocomplete="off" spellcheck="false"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="{{elementid}}_list" data-region="searchbox">
+        <div class="local_address-panel" data-region="panel" hidden>
+            <div class="local_address-none" data-region="none" hidden>{{#str}}searchnone, local_address{{/str}}</div>
+            <ul id="{{elementid}}_list" class="local_address-list" role="listbox"
+                aria-label="{{#str}}searchaddress, local_address{{/str}}" data-region="list"></ul>
+            <div class="local_address-attribution" translate="no" data-region="attribution" hidden>Google Maps</div>
+        </div>
+        <div class="visually-hidden" role="status" data-region="count"></div>
+    </div>
+    <div class="local_address-start" data-region="start" hidden>
+        <div class="local_address-buttons">
+            {{#google}}
+                <button type="button" class="btn btn-primary" aria-describedby="{{elementid}}_consent" data-action="google">
+                    {{#str}}searchgoogle, local_address{{/str}}
+                </button>
+            {{/google}}
+            <button type="button" class="btn btn-link text-decoration-none" data-action="type">
+                {{#bypostcode}}{{#str}}typepostcode, local_address{{/str}}{{/bypostcode}}
+                {{^bypostcode}}{{#str}}typeaddress, local_address{{/str}}{{/bypostcode}}
+            </button>
+        </div>
+        {{#google}}
+            <div id="{{elementid}}_consent" class="local_address-notice local_address-notice-info" data-region="consent">
+                <span>
+                    {{#str}}consentgoogle, local_address{{/str}}
+                    {{#str}}consentremove, local_address{{/str}}
+                </span>
+            </div>
+        {{/google}}
+    </div>
+    <div class="local_address-grid" data-region="grid">
+        {{#fields}}
+            {{> local_address/address_field }}
+        {{/fields}}
+        {{#coordinates}}
+            <div class="local_address-field local_address-half">
+                <label for="{{elementid}}_latitude">{{#str}}latitude, local_address{{/str}}</label>
+                <input type="text" id="{{elementid}}_latitude" name="{{elementname}}[latitude]" class="form-control"
+                    value="{{latitude}}" maxlength="50" autocomplete="off" data-field="latitude">
+            </div>
+            <div class="local_address-field local_address-half">
+                <label for="{{elementid}}_longitude">{{#str}}longitude, local_address{{/str}}</label>
+                <input type="text" id="{{elementid}}_longitude" name="{{elementname}}[longitude]" class="form-control"
+                    value="{{longitude}}" maxlength="50" autocomplete="off" data-field="longitude">
+            </div>
+        {{/coordinates}}
+    </div>
+    <div class="local_address-notices" role="status" data-region="notice">
+        {{#notice}}
+            {{> local_address/address_notice }}
+        {{/notice}}
+    </div>
+    {{#distancenotice}}
+        <div class="local_address-use">{{#str}}noticedistance, local_address{{/str}}</div>
+    {{/distancenotice}}
+    <div class="local_address-manual">
+        {{#canremove}}
+            <div class="form-check">
+                <input type="checkbox" id="{{elementid}}_remove" name="{{elementname}}[remove]" value="1" class="form-check-input"
+                    {{#removechecked}}checked{{/removechecked}} data-field="remove">
+                <label for="{{elementid}}_remove" class="form-check-label">{{#str}}removelocation, local_address{{/str}}</label>
+            </div>
+        {{/canremove}}
+        {{^canremove}}
+            <input type="checkbox" name="{{elementname}}[remove]" value="1" hidden
+                aria-label="{{#str}}removelocation, local_address{{/str}}" data-field="remove">
+        {{/canremove}}
+        {{#canrestore}}
+            <div class="form-check">
+                <input type="checkbox" id="{{elementid}}_restore" name="{{elementname}}[restore]" value="1"
+                    class="form-check-input" {{#restorechecked}}checked{{/restorechecked}} data-field="restore">
+                <label for="{{elementid}}_restore" class="form-check-label">{{#str}}restorelocation, local_address{{/str}}</label>
+            </div>
+        {{/canrestore}}
+        {{^canrestore}}
+            <input type="checkbox" name="{{elementname}}[restore]" value="1" hidden
+                aria-label="{{#str}}restorelocation, local_address{{/str}}" data-field="restore">
+        {{/canrestore}}
+    </div>
+    <input type="hidden" name="{{elementname}}[placeid]" value="{{placeid}}" data-field="placeid">
+    {{^coordinates}}
+        <input type="hidden" name="{{elementname}}[latitude]" value="{{latitude}}" data-field="latitude">
+        <input type="hidden" name="{{elementname}}[longitude]" value="{{longitude}}" data-field="longitude">
+    {{/coordinates}}
+    <input type="hidden" name="{{elementname}}[accuracy]" value="{{accuracy}}" data-field="accuracy">
+    <input type="hidden" name="{{elementname}}[locatedfor]" value="{{locatedfor}}" data-field="locatedfor">
+    <input type="hidden" name="{{elementname}}[consent]" value="{{consent}}" data-field="consent">
+    {{#notices}}
+        <template data-notice="{{kind}}">
+            {{> local_address/address_notice }}
+        </template>
+    {{/notices}}
+</div>
+{{#js}}
+require(['local_address/address'], function(address) {
+    address.init({{#quote}}{{elementid}}{{/quote}});
+});
+{{/js}}
