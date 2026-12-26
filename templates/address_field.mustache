@@ -1,0 +1,80 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_address/address_field
+
+    One part of an address. The state has two controls, a box and a list, and only one is enabled.
+    Without JavaScript it is the box, that takes the state of any country the person may choose;
+    local_address/address fills in the list and uses it where the country has one.
+
+    Context variables required for this template:
+    * part - Name of the part.
+    * partid, partname, partlabel - Id, name and label of its control.
+    * width - third, half, wide or full.
+    * value - Its text.
+    * maxlength - The longest text it keeps.
+    * autocomplete - Token of the attribute.
+    * invalid - Whether it is wrong.
+    * describedby - Id of the error that says why, when the page has one.
+    * ispostcode, optional - For the postcode, whether the country does without one.
+    * iscountry, countries - For the country, its list: value, text, selected.
+    * isstate - Whether it is the state, that has a list too.
+
+    Example context (json):
+    {
+        "part": "state",
+        "partid": "id_profile_field_home_state",
+        "partname": "profile_field_home[state]",
+        "partlabel": "State",
+        "width": "third",
+        "value": "SP",
+        "maxlength": 64,
+        "autocomplete": "address-level1",
+        "invalid": true,
+        "describedby": "",
+        "isstate": true
+    }
+}}
+<div class="local_address-field local_address-{{width}}">
+    <label for="{{partid}}">
+        {{partlabel}}
+        {{#ispostcode}}
+            <span data-region="optional" {{^optional}}hidden{{/optional}}>{{#str}}optional, local_address{{/str}}</span>
+        {{/ispostcode}}
+    </label>
+    {{#iscountry}}
+        <select id="{{partid}}" name="{{partname}}" class="form-select{{#invalid}} is-invalid{{/invalid}}"
+            autocomplete="{{autocomplete}}" data-part="{{part}}"
+            {{#invalid}}aria-invalid="true"{{/invalid}} {{#describedby}}aria-describedby="{{describedby}}"{{/describedby}}>
+            {{#countries}}
+                <option value="{{value}}" {{#selected}}selected{{/selected}}>{{text}}</option>
+            {{/countries}}
+        </select>
+    {{/iscountry}}
+    {{^iscountry}}
+        {{#isstate}}
+            <select id="{{partid}}_list" name="{{partname}}" class="form-select{{#invalid}} is-invalid{{/invalid}}"
+                autocomplete="{{autocomplete}}" disabled hidden
+                {{#invalid}}aria-invalid="true"{{/invalid}} {{#describedby}}aria-describedby="{{describedby}}"{{/describedby}} data-part="{{part}}" data-list="1">
+                <option value="">{{#str}}choosedots{{/str}}</option>
+            </select>
+        {{/isstate}}
+        <input type="text" id="{{partid}}" name="{{partname}}" class="form-control{{#invalid}} is-invalid{{/invalid}}"
+            value="{{value}}" maxlength="{{maxlength}}" autocomplete="{{autocomplete}}"
+            {{#invalid}}aria-invalid="true"{{/invalid}} {{#describedby}}aria-describedby="{{describedby}}"{{/describedby}} data-part="{{part}}">
+    {{/iscountry}}
+</div>

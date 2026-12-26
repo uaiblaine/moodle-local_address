@@ -1,0 +1,221 @@
+.local_address {
+    --local_address-surface: var(--dimensions-surface, var(--bs-body-bg, #fff));
+    --local_address-line: var(--dimensions-line, var(--bs-border-color, #dee2e6));
+    --local_address-ink: var(--dimensions-ink, var(--bs-body-color, #1d2125));
+    --local_address-ink-muted: var(--dimensions-ink-muted, var(--bs-secondary-color, #5e5e5e));
+    --local_address-accent: var(--dimensions-accent, var(--bs-link-color, #0f6cbf));
+    --local_address-hover: var(--dimensions-hover, var(--bs-tertiary-bg, #f8f9fa));
+    --local_address-focus-ring: var(--dimensions-focus-ring, var(--bs-emphasis-color, #000));
+    --local_address-info-tint: var(--dimensions-info-tint, var(--bs-info-bg-subtle, #cce6ea));
+    --local_address-info-ink: var(--dimensions-info-ink, var(--bs-info-text-emphasis, #00343c));
+    --local_address-success-tint: var(--dimensions-success-tint, var(--bs-success-bg-subtle, #d7e4d6));
+    --local_address-success-ink: var(--dimensions-success-ink, var(--bs-success-text-emphasis, #153114));
+    --local_address-warning-tint: var(--dimensions-warning-tint, var(--bs-warning-bg-subtle, #fcefdc));
+    --local_address-warning-ink: var(--dimensions-warning-ink, var(--bs-warning-text-emphasis, #60451f));
+    --local_address-elevation: var(--dimensions-elevation-md, 0 4px 12px rgba(7, 0, 147, 0.1));
+    width: 100%;
+}
+
+.form-control-static.local_address-item {
+    flex: 1 1 100%;
+    min-width: 0;
+    padding: 0;
+}
+
+.local_address:focus {
+    outline: 0;
+}
+
+.local_address:focus-visible {
+    outline: 2px solid var(--local_address-focus-ring);
+    outline-offset: 2px;
+}
+
+/* The script says when it is running: until then, and without it, everything is typed by hand. */
+.local_address:not([data-ready]) .local_address-js,
+.local_address[data-ready] .local_address-manual {
+    display: none;
+}
+
+.local_address-search {
+    position: relative;
+    margin-block-end: 0.75rem;
+}
+
+.local_address-search label,
+.local_address-field label {
+    display: block;
+    margin-block-end: 0.125rem;
+    font-size: 0.875rem;
+    color: var(--local_address-ink-muted);
+}
+
+.local_address-panel {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 0;
+    margin-block-start: 0.25rem;
+    overflow: hidden;
+    color: var(--local_address-ink);
+    background: var(--local_address-surface);
+    border: 1px solid var(--local_address-line);
+    border-radius: 8px;
+    box-shadow: var(--local_address-elevation);
+}
+
+.local_address-list {
+    max-height: 20rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.local_address-option {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    border-block-end: 1px solid var(--local_address-line);
+}
+
+.local_address-option:last-child {
+    border-block-end: 0;
+}
+
+.local_address-option:hover,
+.local_address-option.active {
+    background: var(--local_address-hover);
+}
+
+.local_address-option.active {
+    outline: 2px solid var(--local_address-focus-ring);
+    outline-offset: -2px;
+}
+
+.local_address-option small {
+    display: block;
+    color: var(--local_address-ink-muted);
+}
+
+.local_address-option-action {
+    color: var(--local_address-accent);
+}
+
+.local_address-none {
+    padding: 0.5rem 0.75rem;
+}
+
+.local_address-attribution {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--local_address-ink-muted);
+    text-align: end;
+    border-block-start: 1px solid var(--local_address-line);
+}
+
+.local_address-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.local_address-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.local_address-grid[hidden] {
+    display: none;
+}
+
+.local_address-field {
+    min-width: 0;
+}
+
+.local_address-third {
+    flex: 1 1 8rem;
+}
+
+.local_address-half {
+    flex: 1 1 10rem;
+}
+
+.local_address-wide {
+    flex: 2 1 16rem;
+}
+
+.local_address-full {
+    flex: 1 1 100%;
+}
+
+.local_address-notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: center;
+    margin-block-start: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 8px;
+}
+
+.local_address-notice > span:first-child {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.local_address-notice-info {
+    color: var(--local_address-info-ink);
+    background: var(--local_address-info-tint);
+}
+
+.local_address-notice-ok {
+    color: var(--local_address-success-ink);
+    background: var(--local_address-success-tint);
+}
+
+.local_address-notice-warn {
+    color: var(--local_address-warning-ink);
+    background: var(--local_address-warning-tint);
+}
+
+/* Beside the parts of an address, the offer of the search is no longer the first thing to do. */
+.local_address-beside {
+    margin-block-end: 0.75rem;
+}
+
+.local_address-beside .local_address-notice {
+    margin-block-start: 0.25rem;
+    padding: 0;
+    color: var(--local_address-ink-muted);
+    background: none;
+}
+
+.local_address-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* On a tinted band an outline button keeps the page's own ground. */
+.local_address-notice .btn-outline-secondary:not(:hover):not(:active) {
+    color: var(--local_address-ink);
+    background: var(--local_address-surface);
+}
+
+.local_address-manual {
+    margin-block-start: 0.5rem;
+}
+
+.local_address-use {
+    margin-block-start: 0.5rem;
+    color: var(--local_address-ink-muted);
+    font-size: 0.875em;
+}
+
+/* Core gives a select the width of its longest option. */
+.local_address .local_address-field .form-select {
+    width: 100%;
+}

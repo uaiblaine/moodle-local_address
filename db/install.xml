@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/address/db" VERSION="2026100500" COMMENT="XMLDB file for Moodle local/address"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_address_location" COMMENT="One row per stored address: its parts, and where it is when a person said so">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="The plugin that stores the text"/>
+        <FIELD NAME="fieldid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="instanceid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The person whose address it is; 0 for a thing"/>
+        <FIELD NAME="texthash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="SHA-256 of the stored line; the row is ignored when the line changed"/>
+        <FIELD NAME="country" TYPE="char" LENGTH="2" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="postcode" TYPE="char" LENGTH="16" NOTNULL="false" SEQUENCE="false" COMMENT="Spelt as the key of local_address_postcode"/>
+        <FIELD NAME="state" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="partsjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="The parts of the address, by name"/>
+        <FIELD NAME="placeid" TYPE="char" LENGTH="512" NOTNULL="false" SEQUENCE="false" COMMENT="Identifier of the place at Google"/>
+        <FIELD NAME="timeplace" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When Google last confirmed the place ID"/>
+        <FIELD NAME="latitude" TYPE="number" LENGTH="8" DECIMALS="3" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="longitude" TYPE="number" LENGTH="8" DECIMALS="3" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="accuracy" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="building, street, postcode or city"/>
+        <FIELD NAME="provider" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="google, manual, or none when the person removed the location"/>
+        <FIELD NAME="timelocated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timeexpires" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the coordinates must be gone; 0 for never"/>
+        <FIELD NAME="timeconsent" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the person agreed to the location being kept"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="component-fieldid-instanceid" UNIQUE="true" FIELDS="component, fieldid, instanceid"/>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="component-fieldid-texthash" UNIQUE="false" FIELDS="component, fieldid, texthash"/>
+        <INDEX NAME="provider-timeexpires" UNIQUE="false" FIELDS="provider, timeexpires"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_address_postcode" COMMENT="Where each postcode is, from open data the site imported">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="country" TYPE="char" LENGTH="2" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="postcode" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="Letters and digits only, in upper case"/>
+        <FIELD NAME="latitude" TYPE="number" LENGTH="8" DECIMALS="3" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="longitude" TYPE="number" LENGTH="8" DECIMALS="3" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="spread" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Metres that hold 90 % of its addresses; 0 when unknown"/>
+        <FIELD NAME="source" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timeimported" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="The import that wrote the row; what an import did not write again is removed at its end"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="country-postcode" UNIQUE="true" FIELDS="country, postcode"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_address_usage" COMMENT="Requests made to an outside service each month">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="period" TYPE="int" LENGTH="6" NOTNULL="true" SEQUENCE="false" COMMENT="The month, as YYYYMM in UTC"/>
+        <FIELD NAME="provider" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="requests" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="period-provider" UNIQUE="true" FIELDS="period, provider"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>
